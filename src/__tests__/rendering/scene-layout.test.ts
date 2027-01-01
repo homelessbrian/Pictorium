@@ -195,6 +195,10 @@ it.each([false, true])("Torn Paper 2.0 keeps the score above the centered title,
   expect(data[0]).toBeGreaterThan(210)
   const bare = await renderScenePixels({ ...scene, rows: [] })
   expect(bare.parts.separate).toBeUndefined()
-  if (!landscape) expect(bare.data[0]).toBeLessThan(100)
+  if (landscape) {
+    // The panel just below the score must stay untouched, without a second torn edge.
+    const strip = (pixels: Buffer) => pixels.subarray(68 * 768 * 3, 68 * 768 * 3 + 108 * 3)
+    expect(strip(data).equals(strip(bare.data))).toBe(true)
+  } else expect(bare.data[0]).toBeLessThan(100)
   expect(bare.data.equals(data)).toBe(false)
 })

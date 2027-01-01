@@ -926,8 +926,8 @@ function tornTitle(s: Stage, d: SceneData, logo: Buffer | null) {
   const wide = s.input.landscape
   const score = s.input.rows.find(r => r.kind === "rating" || r.kind === "separate" || r.kind === "custom")?.text
   if (score) {
-    if (wide) s.fixedSvg(`<defs><filter id="lift"><feGaussianBlur stdDeviation="6"/></filter></defs><path d="${cornerPaper("rim")}" fill="#412811" fill-opacity=".36" transform="translate(1 4)" filter="url(#lift)"/>`)
-    s.svg(`${PAPER}<path d="${cornerPaper("rim")}" fill="#fff"/><path d="${cornerPaper("edge")}" fill="url(#p)"/>` +
+    const patch = wide ? "" : `${PAPER}<path d="${cornerPaper("rim")}" fill="#fff"/><path d="${cornerPaper("edge")}" fill="url(#p)"/>`
+    s.svg(patch +
       star(42, 49, 25, RUST) + text(76, 74, 66, PAPER_INK, score, { w: 700, max: 98 }))
     s.part("separate", 17, 19, 157, 60)
   }
