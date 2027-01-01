@@ -85,17 +85,22 @@ export async function chartWindow(chart: Chart, filter: ChartFilter, today: stri
   const end = Math.min(skip + 100, 500)
   const rows = new Map<number, ChartItem>()
   let pages = 1
-  for (let page = 1; page <= pages && rows.size < end;) {
+  const released = new Set<number>()
+  for (let page = 1; page <= pages && rows.size < end && released.size < 500;) {
     const batch = []
     for (let i = 0; i < 4 && page <= pages; i++) batch.push(load(page++))
     for (const result of await Promise.all(batch)) {
-      // A single shared upstream chart feeds every trending filter.
-      pages = Math.min(25, result.total_pages)
+      // Allow extra pages to replace unreleased entries. Bound the work even
+      // if TMDB returns unusually sparse results or repeats the same page.
+      pages = Math.min(50, result.total_pages)
       for (const row of result.results) {
         const date = chart.type === "movie" ? row.release_date : row.first_air_date
         if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today ||
           !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) continue
         if (row.adult || !Number.isSafeInteger(row.id) || row.id <= 0 || !(row.title || row.name)) continue
+        // Every trending subgroup draws from the same first 500 released titles.
+        if (released.size >= 500) break
+        released.add(row.id)
         if (filter.genre && !row.genre_ids?.includes(filter.genre)) continue
         if (filter.decade && Math.floor(Number(date.slice(0, 4)) / 10) * 10 !== filter.decade) continue
         if (!rows.has(row.id)) rows.set(row.id, row)

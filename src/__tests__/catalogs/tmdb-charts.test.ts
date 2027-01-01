@@ -36,6 +36,14 @@ describe("TMDB charts", () => {
       a,a,{...b,genre_ids:[]},{...b,release_date:"1979-01-01"},b,
     ]))).toEqual([a,b])
   })
+  it("replaces unreleased entries beyond page 25 before grouping", async () => {
+    const page = async (p: number) => ({ total_pages: 40, results: Array.from({length:20}, (_,i) => ({
+      id:(p-1)*20+i+1, title:"Sample", release_date:i < 5 ? "2030-01-01" : today, genre_ids:[18],
+    })) })
+    const rows = await chartWindow(movie, {genre:18}, today, 400, page)
+    expect(rows).toHaveLength(100)
+    expect(rows[99].id).toBe(670)
+  })
   it("paginates after filtering and stops at 500", async () => {
     const page = async (p:number) => ({total_pages:100,results:Array.from({length:20},
       (_,i)=>({id:(p-1)*20+i+1,title:"Sample",release_date:today}))})
