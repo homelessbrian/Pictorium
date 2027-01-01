@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server"
-import { chartFilter, charts, chartWindow } from "@/lib/tmdb-charts"
+import { chartFilter, chartLimit, homeReleased, charts, chartWindow } from "@/lib/tmdb-charts"
 import { getServerDefaultsChecked } from "@/lib/server-defaults"
-import { getChartPage, getGenreList, resolveRouteApiKey, posterUrlOriginal } from "@/lib/tmdb"
+import { getChartPage, getReleaseDates, getGenreList, resolveRouteApiKey, posterUrlOriginal } from "@/lib/tmdb"
 import { getRegionDef, normalizeRegion, pickSavedUiLang } from "@/lib/regions"
 import { rateLimit, rateLimitKey, rateLimitResponse } from "@/lib/rate-limit"
 import { catalogResponse, parseCatalogExtra } from "@/lib/catalog-handler/request"
@@ -19,7 +19,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<Params
   const chart = charts.find(c => c.type === type && c.id === id.replace(/\.json$/, ""))
   if (!chart) return catalogResponse({ metas: [] }, 404)
   const { genre, skip = 0 } = parseCatalogExtra(extra, req.nextUrl.searchParams)
-  if (skip >= 500) return catalogResponse({ metas: [] })
+  if (skip >= chartLimit) return catalogResponse({ metas: [] })
   try {
     const defaults = await getServerDefaultsChecked()
     const lang = pickSavedUiLang(defaults.lang) ?? "en"
@@ -31,15 +31,16 @@ export async function GET(req: NextRequest, { params }: { params: Promise<Params
     const filter = chartFilter(chart, genre, genres, today)
     if (!filter) return catalogResponse({ metas: [] })
     const rows = await chartWindow(chart, filter, today, skip,
-      page => getChartPage(chart, filter, today, page, lang, key))
+      page => getChartPage(chart, filter, today, page, lang, key),
+      async id => homeReleased((await getReleaseDates("movie", id, key, undefined, 5000)).results, today))
     if (!rows.length) return catalogResponse({ metas: [] })
     const ctx = await buildPosterRowContext({
       req, effectiveDefaults: defaults, userConfig: null, configParam: null, scopedUser: null,
       userParam: null, posterLang: lang, posterRegion: region.code, catalogId: chart.id, seasonalTheme: null,
     })
     const portrait = { ...ctx, explicitShape: "poster" as const }
-    const metas = await Promise.all(rows.map(async item => {
-      const { poster } = await buildPosterRowUrls(portrait, chart.type, item.id)
+    const metas = await Promise.all(rows.map(async (item, index) => {
+      const { poster } = await buildPosterRowUrls(portrait, chart.type, item.id, null, skip + index + 1)
       const date = type === "movie" ? item.release_date : item.first_air_date
       return {
         id: "tmdb:" + item.id, type, name: item.title || item.name || "",

@@ -77,12 +77,23 @@ export function chartPath(chart: Chart, filter: ChartFilter, today: string, page
   return `/discover/${media}?${query}`
 }
 
+export const chartLimit = 50
+
+export function homeReleased(results: { release_dates: { type: number; release_date: string }[] }[], today: string) {
+  return results.some(country => country.release_dates.some(({ type, release_date }) => {
+    const date = release_date.split("T")[0]
+    return (type === 4 || type === 5) && date <= today && Number.isFinite(Date.parse(release_date)) &&
+      new Date(release_date).toISOString().slice(0, 10) === date
+  }))
+}
+
 // Apply dates again locally. TMDB trending includes upcoming releases.
 // Filter before pagination so skipped titles never leave holes or duplicate rows.
 export async function chartWindow(chart: Chart, filter: ChartFilter, today: string, skip: number,
-  load: (page: number) => Promise<{ results: ChartItem[]; total_pages: number }>) {
-  if (!Number.isInteger(skip) || skip < 0 || skip >= 500) return []
-  const end = Math.min(skip + 100, 500)
+  load: (page: number) => Promise<{ results: ChartItem[]; total_pages: number }>,
+  available: (id: number) => Promise<boolean>) {
+  if (!Number.isInteger(skip) || skip < 0 || skip >= chartLimit) return []
+  const end = chartLimit
   const rows = new Map<number, ChartItem>()
   let pages = 1
   const released = new Set<number>()
@@ -93,6 +104,7 @@ export async function chartWindow(chart: Chart, filter: ChartFilter, today: stri
       // Allow extra pages to replace unreleased entries. Bound the work even
       // if TMDB returns unusually sparse results or repeats the same page.
       pages = Math.min(50, result.total_pages)
+      const items: ChartItem[] = []
       for (const row of result.results) {
         const date = chart.type === "movie" ? row.release_date : row.first_air_date
         if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today ||
@@ -100,11 +112,21 @@ export async function chartWindow(chart: Chart, filter: ChartFilter, today: stri
         if (row.adult || !Number.isSafeInteger(row.id) || row.id <= 0 || !(row.title || row.name)) continue
         // Every trending subgroup draws from the same first 500 released titles.
         if (released.size >= 500) break
+        const seen = released.has(row.id)
         released.add(row.id)
         if (filter.genre && !row.genre_ids?.includes(filter.genre)) continue
         if (filter.decade && Math.floor(Number(date.slice(0, 4)) / 10) * 10 !== filter.decade) continue
-        if (!rows.has(row.id)) rows.set(row.id, row)
+        if (!seen) items.push(row)
       }
+      for (let i = 0; i < items.length && rows.size < end; i += 6) {
+        const chunk = items.slice(i, i + 6)
+        const keep = await Promise.all(chunk.map(row => chart.type === "series" || available(row.id)))
+        chunk.forEach((row, index) => {
+          if (keep[index]) rows.set(row.id, row)
+        })
+      }
+      if (rows.size >= end) break
+      if (released.size >= 500) break
     }
   }
   return [...rows.values()].slice(skip, end)

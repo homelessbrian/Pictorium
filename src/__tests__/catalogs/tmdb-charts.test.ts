@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { charts, chartFilter, chartPath, chartWindow, decades, type ChartItem } from "@/lib/tmdb-charts"
+import { charts, homeReleased, chartFilter, chartPath, chartWindow, decades, type ChartItem } from "@/lib/tmdb-charts"
 
 const today = "2026-06-07"
 const movie = charts[0]
@@ -26,29 +26,31 @@ describe("TMDB charts", () => {
     const rows = [null, "", "2026-02-30", "2026-06-08", today].map((date,i) =>
       ({id:i+1,title:"Sample",release_date:date,first_air_date:date}))
     for (const chart of [movie,tv]) {
-      expect(await chartWindow(chart, {}, today, 0, load(rows))).toEqual([rows[4]])
+      expect(await chartWindow(chart, {}, today, 0, load(rows), async () => true)).toEqual([rows[4]])
     }
   })
   it("filters within the chart while preserving order and eliminating duplicates", async () => {
     const a = {id:8,title:"A",release_date:"1984-01-01",genre_ids:[18]}
     const b = {...a,id:1}
     expect(await chartWindow(movie, {genre:18,decade:1980}, today, 0, load([
-      a,a,{...b,genre_ids:[]},{...b,release_date:"1979-01-01"},b,
-    ]))).toEqual([a,b])
+      a,a,{...b,id:3,genre_ids:[]},{...b,id:4,release_date:"1979-01-01"},b,
+    ]), async () => true)).toEqual([a,b])
   })
-  it("replaces unreleased entries beyond page 25 before grouping", async () => {
-    const page = async (p: number) => ({ total_pages: 40, results: Array.from({length:20}, (_,i) => ({
-      id:(p-1)*20+i+1, title:"Sample", release_date:i < 5 ? "2030-01-01" : today, genre_ids:[18],
-    })) })
-    const rows = await chartWindow(movie, {genre:18}, today, 400, page)
-    expect(rows).toHaveLength(100)
-    expect(rows[99].id).toBe(670)
+  it("only accepts dated digital or physical releases", () => {
+    const check = (type: number, date = today) =>
+      homeReleased([{release_dates:[{type,release_date:date}]}], today)
+    expect([1,2,3,4,5,6].map(t => check(t))).toEqual([false,false,false,true,true,false])
+    expect(check(4, today + "T00:00:00.000Z")).toBe(true)
+    expect(check(5, "2026-06-08")).toBe(false)
+    expect(check(4, "2026-02-30")).toBe(false)
+    expect(homeReleased([], today)).toBe(false)
   })
-  it("paginates after filtering and stops at 500", async () => {
+  it("fills 50 in source order after checking availability, then applies skip", async () => {
     const page = async (p:number) => ({total_pages:100,results:Array.from({length:20},
       (_,i)=>({id:(p-1)*20+i+1,title:"Sample",release_date:today}))})
-    expect((await chartWindow(movie, {}, today, 100, page))[0].id).toBe(101)
-    expect((await chartWindow(movie, {}, today, 499, page)).map(r=>r.id)).toEqual([500])
-    expect(await chartWindow(movie, {}, today, 500, page)).toEqual([])
+    const run = (skip:number) => chartWindow(movie, {}, today, skip, page, async id => id%2 === 0)
+    expect((await run(0)).map(r=>r.id)).toEqual(Array.from({length:50},(_,i)=>2*i+2))
+    expect((await run(49)).map(r=>r.id)).toEqual([100])
+    expect(await run(50)).toEqual([])
   })
 })
