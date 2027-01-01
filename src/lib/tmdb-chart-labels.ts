@@ -1,0 +1,21 @@
+// Order: daily movies, daily series, weekly, all-time, genre, decade, movies, series.
+export const chartLabels: Record<string, string[]> = {
+  en: ["Trending Movies","Trending Series","Weekly Trending","Top of All Time","By Genre","By Decade","Movies","Series"],
+  ar: ["أفلام رائجة","مسلسلات رائجة","رائج هذا الأسبوع","الأعلى تقييماً على الإطلاق","حسب النوع","حسب العقد","أفلام","مسلسلات"],
+  cs: ["Populární filmy","Populární seriály","Trendy týdne","Nejlepší všech dob","Podle žánru","Podle desetiletí","Filmy","Seriály"],
+  de: ["Filme im Trend","Serien im Trend","Wochentrends","Beste aller Zeiten","Nach Genre","Nach Jahrzehnt","Filme","Serien"],
+  es: ["Películas en tendencia","Series en tendencia","Tendencias semanales","Mejores de todos los tiempos","Por género","Por década","Películas","Series"],
+  fr: ["Films tendance","Séries tendance","Tendances de la semaine","Meilleurs de tous les temps","Par genre","Par décennie","Films","Séries"],
+  he: ["סרטים חמים","סדרות חמות","מגמות השבוע","הטובים בכל הזמנים","לפי סוגה","לפי עשור","סרטים","סדרות"],
+  it: ["Film di tendenza","Serie di tendenza","Tendenze settimanali","Migliori di sempre","Per genere","Per decennio","Film","Serie"],
+  ja: ["話題の映画","話題のドラマ","週間トレンド","歴代高評価","ジャンル別","年代別","映画","ドラマ"],
+  ko: ["인기 영화","인기 시리즈","주간 인기","역대 최고 평점","장르별","연대별","영화","시리즈"],
+  ms: ["Filem sohor kini","Siri sohor kini","Trend mingguan","Terbaik sepanjang masa","Mengikut genre","Mengikut dekad","Filem","Siri"],
+  nl: ["Trending films","Trending series","Weektrends","Beste aller tijden","Per genre","Per decennium","Films","Series"],
+  pl: ["Popularne filmy","Popularne seriale","Trendy tygodnia","Najlepsze w historii","Według gatunku","Według dekady","Filmy","Seriale"],
+  pt: ["Filmes em alta","Séries em alta","Tendências semanais","Melhores de sempre","Por gênero","Por década","Filmes","Séries"],
+  ro: ["Filme în tendințe","Seriale în tendințe","Tendințe săptămânale","Cele mai bune din toate timpurile","După gen","După deceniu","Filme","Seriale"],
+  sv: ["Trendande filmer","Trendande serier","Veckans trender","Bästa genom tiderna","Efter genre","Efter årtionde","Filmer","Serier"],
+  tr: ["Trend filmler","Trend diziler","Haftalık trendler","Tüm zamanların en iyileri","Türe göre","On yıla göre","Filmler","Diziler"],
+  vi: ["Phim lẻ thịnh hành","Phim bộ thịnh hành","Xu hướng tuần","Hay nhất mọi thời đại","Theo thể loại","Theo thập niên","Phim lẻ","Phim bộ"],
+}

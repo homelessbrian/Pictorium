@@ -1,3 +1,4 @@
+import { chartPath } from "./tmdb-charts"
 import { z } from "zod"
 import { createHash } from "node:crypto"
 import { createLogger } from "@/lib/logger"
@@ -1556,4 +1557,12 @@ function resolveFindId(data: { movie_results?: { id?: number }[]; tv_results?: {
     ? data.movie_results?.[0]?.id
     : (data.tv_results?.[0]?.id ?? data.movie_results?.[0]?.id)
   return typeof id === "number" && id > 0 ? id : null
+}
+
+// Keep chart requests on the same bounded, cached TMDB client as the editor.
+export async function getChartPage(chart: import("./tmdb-charts").Chart,
+  filter: import("./tmdb-charts").ChartFilter, today: string, page: number, language: string, key: string) {
+  const path = chartPath(chart, filter, today, page, toProviderLanguage(language))
+  const data = tmdbSearchResponseSchema.parse(await tmdbFetch(path, key, undefined, 6000))
+  return { results: data.results, total_pages: data.total_pages ?? 1 }
 }
