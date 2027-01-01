@@ -925,14 +925,38 @@ function cornerPaper(layer: "edge" | "rim") {
 function tornTitle(s: Stage, d: SceneData, logo: Buffer | null) {
   const wide = s.input.landscape
   const score = s.input.rows.find(r => r.kind === "rating" || r.kind === "separate" || r.kind === "custom")?.text
+  const meta = [d.genre, d.year].filter(Boolean).join("  •  ")
+  if (wide) {
+    const center = 242
+    const divider = (y: number) => `<path d="M94 ${y}h296" stroke="${PAPER_SOFT}" stroke-width="2"/>`
+    const metadataHeight = meta ? 88 : 0
+    const scoreHeight = score ? 100 : 0
+    const logoHeight = logo ? 196 : 0
+    const top = (s.DH - logoHeight - metadataHeight - scoreHeight) / 2
+    s.fit(logo, 45, top, 394, logoHeight || 1, 0.5, 0.5, "logo")
+    let y = top + logoHeight
+    if (meta) {
+      const opts = { a: "middle", ls: 2, max: 394 } as const
+      s.svg((logo ? divider(y + 12) : "") + text(center, y + 70, 40, PAPER_INK, meta, opts))
+      s.ink("genre", meta, center, y + 70, 40, opts)
+      y += metadataHeight
+    }
+    if (score) {
+      const scoreWidth = Math.min(160, width(score, 62))
+      const left = center - (52 + scoreWidth) / 2
+      s.svg((logo || meta ? divider(y + 12) : "") + star(left + 19, y + 71, 20, RUST) +
+        text(left + 52, y + 92, 62, PAPER_INK, score, { w: 700, max: 160 }))
+      s.part("separate", left, y + 40, 52 + scoreWidth, 60)
+    }
+    return
+  }
   if (score) {
-    const patch = wide ? "" : `${PAPER}<path d="${cornerPaper("rim")}" fill="#fff"/><path d="${cornerPaper("edge")}" fill="url(#p)"/>`
+    const patch = `${PAPER}<path d="${cornerPaper("rim")}" fill="#fff"/><path d="${cornerPaper("edge")}" fill="url(#p)"/>`
     s.svg(patch +
       star(42, 49, 25, RUST) + text(76, 74, 66, PAPER_INK, score, { w: 700, max: 98 }))
     s.part("separate", 17, 19, 157, 60)
   }
-  const meta = [d.genre, d.year].filter(Boolean).join("  •  ")
-  const [cx, w, y, h, baseline] = wide ? [242, 394, 176, 226, 478] : [380, 624, 878, 151, 1095]
+  const [cx, w, y, h, baseline] = [380, 624, 878, 151, 1095]
   s.fit(logo, cx - w / 2, y, w, h, 0.5, 0.5, "logo")
   const opts = { a: "middle", ls: 3, max: w } as const
   s.ink("genre", meta, cx, baseline, 40, opts)

@@ -180,7 +180,7 @@ it("Manifesto light: ivory under a rank, a pale poster tint without", async () =
   expect(tint[2]).toBeGreaterThan(tint[0])
 })
 
-it.each([false, true])("Torn Paper 2.0 keeps the score above the centered title, landscape=%s", async (landscape) => {
+it.each([false, true])("Torn Paper 2.0 positions the score for each orientation, landscape=%s", async (landscape) => {
   const size = landscape ? { artwork: wide, width: 768, height: 432, landscape } : {}
   const scene = input({ layout: "strappo2", ...size, network: null, logos: undefined,
     rows: [{ kind: "rating", text: "8.3", star: true }, { kind: "genre", text: "ACTION", star: false },
@@ -191,12 +191,13 @@ it.each([false, true])("Torn Paper 2.0 keeps the score above the centered title,
     expect(Math.abs(box.left + box.w / 2 - center)).toBeLessThan(3)
     expect(box.left).toBeGreaterThan(25)
   }
-  expect(parts.separate!.top + parts.separate!.h).toBeLessThan(parts.logo!.top)
+  if (landscape) expect(parts.separate!.top).toBeGreaterThan(parts.genre!.top + parts.genre!.h)
+  else expect(parts.separate!.top + parts.separate!.h).toBeLessThan(parts.logo!.top)
   expect(data[0]).toBeGreaterThan(210)
   const bare = await renderScenePixels({ ...scene, rows: [] })
   expect(bare.parts.separate).toBeUndefined()
   if (landscape) {
-    // The panel just below the score must stay untouched, without a second torn edge.
+    // The upper corner must stay untouched, without a second torn edge.
     const strip = (pixels: Buffer) => pixels.subarray(68 * 768 * 3, 68 * 768 * 3 + 108 * 3)
     expect(strip(data).equals(strip(bare.data))).toBe(true)
   } else expect(bare.data[0]).toBeLessThan(100)
