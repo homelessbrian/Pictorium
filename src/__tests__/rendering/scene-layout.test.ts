@@ -202,3 +202,17 @@ it.each([false, true])("Torn Paper 2.0 positions the score for each orientation,
   } else expect(bare.data[0]).toBeLessThan(100)
   expect(bare.data.equals(data)).toBe(false)
 })
+
+it("anchors tall landscape Torn Paper logos above the same footer", async () => {
+  const scene = input({layout: "strappo2", landscape: true, width: 768, height: 432, artwork: wide})
+  const renderLogo = async (height: number) => {
+    const titleLogo = await solid(300, height, "#ffffff")
+    return (await renderScenePixels({ ...scene, titleLogo })).parts
+  }
+  const short = await renderLogo(40)
+  const tall = await renderLogo(450)
+  expect(tall.logo!.top).toBeLessThan(short.logo!.top)
+  expect(tall.logo!.top + tall.logo!.h).toBe(short.logo!.top + short.logo!.h)
+  expect(tall.logo!.top).toBeGreaterThan(tall.separate!.top + tall.separate!.h)
+  expect(tall.genre).toEqual(short.genre)
+})

@@ -932,26 +932,26 @@ async function tornTitle(s: Stage, d: SceneData, logo: Buffer | null) {
     const metadataHeight = meta ? 88 : 0
     const ratings = d.ratings.slice(0, 2)
     const rowHeight = 110
-    const scoreHeight = ratings.length ? ratings.length * rowHeight + 24 : 0
+    const rowStep = 118
+    const scoreHeight = ratings.length ? rowHeight + (ratings.length - 1) * rowStep : 0
+    const top = 123
     const visibleLogo = logo
-      ? await sharp(logo).trim({ background: "#00000000", threshold: 1 }).png().toBuffer({ resolveWithObject: true })
+      ? await sharp(logo).trim({ background: "#00000000", threshold: 1 }).png().toBuffer()
       : null
-    const logoHeight = visibleLogo ? Math.min(196, 394 * visibleLogo.info.height / visibleLogo.info.width) : 0
-    const top = (s.DH - logoHeight - metadataHeight - scoreHeight) / 2
     ratings.forEach((rating, index) => {
-      const middle = top + index * rowHeight + rowHeight / 2
+      const middle = top + index * rowStep + rowHeight / 2
       const mark = rating.icon
         ? `<image x="60" y="${middle - 40.7}" width="132" height="81.4" href="${rating.icon.uri}"/>`
         : star(126, middle, 30, RUST)
       s.svg(mark + `<path d="M211 ${middle - 35}v70" stroke="${PAPER_SOFT}" stroke-width="2"/>` +
         text(235, middle + 35, 97, PAPER_INK, rating.text, { w: 700, max: 198 }))
     })
-    if (ratings.length) s.part("separate", 60, top, 373, ratings.length * rowHeight)
-    const logoTop = top + scoreHeight + 29
-    const displayHeight = logoHeight * 1.08
-    s.fit(visibleLogo?.data ?? null, 29, logoTop, 426, displayHeight || 1, 0.5, 0.5, "logo")
+    if (ratings.length) s.part("separate", 60, top, 373, scoreHeight)
+    const logoBottom = s.DH - 30 - metadataHeight
+    const logoTop = ratings.length ? top + scoreHeight + 22 : 32
+    s.fit(visibleLogo, center - 213, logoTop, 426, logoBottom - logoTop, 0.5, 1, "logo")
     if (meta) {
-      const y = logoTop + displayHeight
+      const y = logoBottom
       const opts = { a: "middle", ls: 2, max: 426 } as const
       s.svg((logo ? divider(y + 20) : "") + text(center, y + 78, 43, PAPER_INK, meta, opts))
       s.ink("genre", meta, center, y + 78, 43, opts)
