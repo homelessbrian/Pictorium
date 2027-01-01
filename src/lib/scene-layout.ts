@@ -930,26 +930,30 @@ async function tornTitle(s: Stage, d: SceneData, logo: Buffer | null) {
     const center = 242
     const divider = (y: number) => `<path d="M94 ${y}h296" stroke="${PAPER_SOFT}" stroke-width="2"/>`
     const metadataHeight = meta ? 88 : 0
-    const scoreHeight = score ? 116 : 0
+    const ratings = d.ratings.slice(0, 2)
+    const rowHeight = 110
+    const scoreHeight = ratings.length ? ratings.length * rowHeight + 24 : 0
     const visibleLogo = logo
       ? await sharp(logo).trim({ background: "#00000000", threshold: 1 }).png().toBuffer({ resolveWithObject: true })
       : null
     const logoHeight = visibleLogo ? Math.min(196, 394 * visibleLogo.info.height / visibleLogo.info.width) : 0
     const top = (s.DH - logoHeight - metadataHeight - scoreHeight) / 2
-    s.fit(visibleLogo?.data ?? null, 45, top, 394, logoHeight || 1, 0.5, 0.5, "logo")
-    let y = top + logoHeight
+    ratings.forEach((rating, index) => {
+      const middle = top + index * rowHeight + rowHeight / 2
+      const mark = rating.icon
+        ? `<image x="66" y="${middle - 37}" width="120" height="74" href="${rating.icon.uri}"/>`
+        : star(126, middle, 27, RUST)
+      s.svg(mark + `<path d="M211 ${middle - 35}v70" stroke="${PAPER_SOFT}" stroke-width="2"/>` +
+        text(235, middle + 32, 88, PAPER_INK, rating.text, { w: 700, max: 180 }))
+    })
+    if (ratings.length) s.part("separate", 66, top, 349, ratings.length * rowHeight)
+    const logoTop = top + scoreHeight
+    s.fit(visibleLogo?.data ?? null, 45, logoTop, 394, logoHeight || 1, 0.5, 0.5, "logo")
     if (meta) {
+      const y = logoTop + logoHeight
       const opts = { a: "middle", ls: 2, max: 394 } as const
       s.svg((logo ? divider(y + 20) : "") + text(center, y + 78, 40, PAPER_INK, meta, opts))
       s.ink("genre", meta, center, y + 78, 40, opts)
-      y += metadataHeight
-    }
-    if (score) {
-      const scoreWidth = Math.min(185, width(score, 78))
-      const left = center - (52 + scoreWidth) / 2
-      s.svg((logo || meta ? divider(y + 20) : "") + star(left + 19, y + 80, 18, RUST) +
-        text(left + 52, y + 106, 78, PAPER_INK, score, { w: 700, max: 185 }))
-      s.part("separate", left, y + 43, 52 + scoreWidth, 65)
     }
     return
   }
