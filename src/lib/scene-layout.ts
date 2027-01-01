@@ -922,7 +922,7 @@ function cornerPaper(layer: "edge" | "rim") {
   return "M0 0L" + points.map(([x, y]) => x.toFixed(1) + " " + y.toFixed(1)).join("L") + "Z"
 }
 
-function tornTitle(s: Stage, d: SceneData, logo: Buffer | null) {
+async function tornTitle(s: Stage, d: SceneData, logo: Buffer | null) {
   const wide = s.input.landscape
   const score = s.input.rows.find(r => r.kind === "rating" || r.kind === "separate" || r.kind === "custom")?.text
   const meta = [d.genre, d.year].filter(Boolean).join("  •  ")
@@ -930,23 +930,26 @@ function tornTitle(s: Stage, d: SceneData, logo: Buffer | null) {
     const center = 242
     const divider = (y: number) => `<path d="M94 ${y}h296" stroke="${PAPER_SOFT}" stroke-width="2"/>`
     const metadataHeight = meta ? 88 : 0
-    const scoreHeight = score ? 100 : 0
-    const logoHeight = logo ? 196 : 0
+    const scoreHeight = score ? 116 : 0
+    const visibleLogo = logo
+      ? await sharp(logo).trim({ background: "#00000000", threshold: 1 }).png().toBuffer({ resolveWithObject: true })
+      : null
+    const logoHeight = visibleLogo ? Math.min(196, 394 * visibleLogo.info.height / visibleLogo.info.width) : 0
     const top = (s.DH - logoHeight - metadataHeight - scoreHeight) / 2
-    s.fit(logo, 45, top, 394, logoHeight || 1, 0.5, 0.5, "logo")
+    s.fit(visibleLogo?.data ?? null, 45, top, 394, logoHeight || 1, 0.5, 0.5, "logo")
     let y = top + logoHeight
     if (meta) {
       const opts = { a: "middle", ls: 2, max: 394 } as const
-      s.svg((logo ? divider(y + 12) : "") + text(center, y + 70, 40, PAPER_INK, meta, opts))
-      s.ink("genre", meta, center, y + 70, 40, opts)
+      s.svg((logo ? divider(y + 20) : "") + text(center, y + 78, 40, PAPER_INK, meta, opts))
+      s.ink("genre", meta, center, y + 78, 40, opts)
       y += metadataHeight
     }
     if (score) {
-      const scoreWidth = Math.min(160, width(score, 62))
+      const scoreWidth = Math.min(185, width(score, 78))
       const left = center - (52 + scoreWidth) / 2
-      s.svg((logo || meta ? divider(y + 12) : "") + star(left + 19, y + 71, 20, RUST) +
-        text(left + 52, y + 92, 62, PAPER_INK, score, { w: 700, max: 160 }))
-      s.part("separate", left, y + 40, 52 + scoreWidth, 60)
+      s.svg((logo || meta ? divider(y + 20) : "") + star(left + 19, y + 80, 18, RUST) +
+        text(left + 52, y + 106, 78, PAPER_INK, score, { w: 700, max: 185 }))
+      s.part("separate", left, y + 43, 52 + scoreWidth, 65)
     }
     return
   }
