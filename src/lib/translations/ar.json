@@ -1444,6 +1444,8 @@
   "ui.posterLayoutManifesto": "البيان",
   "ui.posterLayoutPellicola": "شريط الفيلم",
   "ui.posterLayoutFrancobollo": "طابع بريدي",
+  "ui.posterLayoutStrappo2": "ورق ممزق 2.0",
+  "ui.configPresetStrappo2Desc": "تقييم في الزاوية وعنوان كبير في الوسط",
   "ui.posterLayoutStrappo": "ورق ممزق",
   "ui.posterLayoutVinile": "أسطوانة",
   "ui.posterLayoutAlbo": "كوميكس",

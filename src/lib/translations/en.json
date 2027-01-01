@@ -1446,6 +1446,8 @@
   "ui.posterLayoutManifesto": "Manifesto",
   "ui.posterLayoutPellicola": "Film",
   "ui.posterLayoutFrancobollo": "Stamp",
+  "ui.posterLayoutStrappo2": "Torn Paper 2.0",
+  "ui.configPresetStrappo2Desc": "Corner rating and a large centered title",
   "ui.posterLayoutStrappo": "Torn paper",
   "ui.posterLayoutVinile": "Vinyl",
   "ui.posterLayoutAlbo": "Comic",

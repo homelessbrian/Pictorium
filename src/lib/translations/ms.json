@@ -1446,6 +1446,8 @@
   "ui.posterLayoutManifesto": "Manifesto",
   "ui.posterLayoutPellicola": "Filem",
   "ui.posterLayoutFrancobollo": "Setem",
+  "ui.posterLayoutStrappo2": "Kertas koyak 2.0",
+  "ui.configPresetStrappo2Desc": "Penilaian di sudut dan tajuk besar di tengah",
   "ui.posterLayoutStrappo": "Kertas koyak",
   "ui.posterLayoutVinile": "Vinil",
   "ui.posterLayoutAlbo": "Komik",

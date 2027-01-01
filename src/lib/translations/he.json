@@ -1444,6 +1444,8 @@
   "ui.posterLayoutManifesto": "מניפסט",
   "ui.posterLayoutPellicola": "סרט צילום",
   "ui.posterLayoutFrancobollo": "בול",
+  "ui.posterLayoutStrappo2": "נייר קרוע 2.0",
+  "ui.configPresetStrappo2Desc": "דירוג בפינה וכותרת גדולה במרכז",
   "ui.posterLayoutStrappo": "נייר קרוע",
   "ui.posterLayoutVinile": "תקליט",
   "ui.posterLayoutAlbo": "קומיקס",

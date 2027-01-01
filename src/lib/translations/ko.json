@@ -1444,6 +1444,8 @@
   "ui.posterLayoutManifesto": "매니페스토",
   "ui.posterLayoutPellicola": "필름",
   "ui.posterLayoutFrancobollo": "우표",
+  "ui.posterLayoutStrappo2": "찢어진 종이 2.0",
+  "ui.configPresetStrappo2Desc": "모서리에 평점, 중앙에 큰 제목",
   "ui.posterLayoutStrappo": "찢어진 종이",
   "ui.posterLayoutVinile": "레코드판",
   "ui.posterLayoutAlbo": "코믹스",

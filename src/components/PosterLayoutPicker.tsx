@@ -27,6 +27,7 @@ const LABELS: Record<Choice, string> = {
   pellicola: "ui.posterLayoutPellicola",
   francobollo: "ui.posterLayoutFrancobollo",
   strappo: "ui.posterLayoutStrappo",
+  strappo2: "ui.posterLayoutStrappo2",
   vinile: "ui.posterLayoutVinile",
   albo: "ui.posterLayoutAlbo",
 }
@@ -79,6 +80,8 @@ function miniBody(choice: Choice, skin: CardSkin, light?: boolean): ReactNode {
       return <><rect width="48" height="72" fill="#14110d" />{Array.from({ length: 9 }, (_, i) => <g key={i} fill="#f3ead8"><rect x="1.5" y={2 + i * 8} width="3" height="4.5" rx="1" /><rect x="43.5" y={2 + i * 8} width="3" height="4.5" rx="1" /></g>)}<rect x="7" y="7" width="34" height="50" rx="1.5" fill={ART} />{line(13, 48, 22, "#fff", 4)}{line(16, 61, 16)}{line(18, 66, 12, "#f2a33a")}</>
     case "francobollo":
       return <><rect width="48" height="72" fill="#1d2430" /><rect x="2.5" y="2.5" width="43" height="67" fill="#f3ead8" stroke="#1d2430" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="0 3.67" /><rect x="6.5" y="6.5" width="35" height="46" fill={ART} />{num(9, 20, 14)}{line(13, 56, 22, "#1d1712", 4)}{line(16, 63, 16, "#8a7f6c")}</>
+    case "strappo2":
+      return <><rect width="48" height="72" fill={ART} /><path d="M0 0H16L14 8L9 7L4 9L0 8ZM0 54L9 52L15 53L27 49L33 50L48 46V72H0Z" fill="#efe7d6" stroke="#fff" />{num(2, 6, 5, "#1d1712", "★8.3")}{line(5, 56, 38, "#1d1712", 5)}{line(14, 65, 20, "#b4532f")}</>
     case "strappo":
       return <><rect width="48" height="72" fill={ART} /><path d="M0 52L5 50L9 52L15 48L21 50L27 46L33 48L40 44L48 46V72H0Z" fill="#fff" /><path d="M0 54L5 52L9 54L15 50L21 52L27 48L33 50L40 46L48 48V72H0Z" fill="#efe7d6" />{num(3, 69, 17, "#1d1712")}{line(18, 58, 25, "#1d1712", 4)}{line(18, 65, 16, "#b4532f")}</>
     case "albo":

@@ -1444,6 +1444,8 @@
   "ui.posterLayoutManifesto": "Manifest",
   "ui.posterLayoutPellicola": "Peliculă",
   "ui.posterLayoutFrancobollo": "Timbru",
+  "ui.posterLayoutStrappo2": "Hârtie ruptă 2.0",
+  "ui.configPresetStrappo2Desc": "Evaluare în colț și titlu mare centrat",
   "ui.posterLayoutStrappo": "Hârtie ruptă",
   "ui.posterLayoutVinile": "Vinil",
   "ui.posterLayoutAlbo": "Benzi desenate",

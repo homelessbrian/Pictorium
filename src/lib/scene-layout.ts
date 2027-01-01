@@ -914,20 +914,48 @@ function tear(length: number, from: number, to: number, amp: number): { edge: [n
 const TEAR_PORTRAIT = tear(760, 280, 366, 70)
 const TEAR_LANDSCAPE = tear(657, 395, 470, 58)
 
+// Two exposed edges on the small sheet share the main sheet's fibrous rim.
+const cornerBottom = tear(182, 114, 93, 24)
+const cornerRight = tear(93, 206, 182, 20)
+function cornerPaper(layer: "edge" | "rim") {
+  const points = [...cornerRight[layer].map(([y, x]) => [x, y]), ...cornerBottom[layer].slice().reverse()]
+  return "M0 0L" + points.map(([x, y]) => x.toFixed(1) + " " + y.toFixed(1)).join("L") + "Z"
+}
+
+function tornTitle(s: Stage, d: SceneData, logo: Buffer | null) {
+  const wide = s.input.landscape
+  const score = s.input.rows.find(r => r.kind === "rating" || r.kind === "separate" || r.kind === "custom")?.text
+  if (score) {
+    if (wide) s.fixedSvg(`<defs><filter id="lift"><feGaussianBlur stdDeviation="6"/></filter></defs><path d="${cornerPaper("rim")}" fill="#412811" fill-opacity=".36" transform="translate(1 4)" filter="url(#lift)"/>`)
+    s.svg(`${PAPER}<path d="${cornerPaper("rim")}" fill="#fff"/><path d="${cornerPaper("edge")}" fill="url(#p)"/>` +
+      star(42, 49, 25, RUST) + text(76, 74, 66, PAPER_INK, score, { w: 700, max: 98 }))
+    s.part("separate", 17, 19, 157, 60)
+  }
+  const meta = [d.genre, d.year].filter(Boolean).join("  •  ")
+  const [cx, w, y, h, baseline] = wide ? [242, 394, 176, 226, 478] : [380, 624, 878, 151, 1095]
+  s.fit(logo, cx - w / 2, y, w, h, 0.5, 0.5, "logo")
+  const opts = { a: "middle", ls: 3, max: w } as const
+  s.ink("genre", meta, cx, baseline, 40, opts)
+  s.svg(text(cx, baseline, 40, PAPER_INK, meta, opts))
+}
+
 /** Artwork torn away over a sheet of paper that carries number, title and data. */
 const strappo: Scene = async (s, d, _c, logo) => {
   const { landscape } = s.input
   const { DW, DH } = s
   const { big, score, rest } = headline(d)
+  const second = s.input.layout === "strappo2"
+  const inset = landscape && second ? 80 : 0
   const shape = (pts: [number, number][]) => landscape
-    ? `M${pts.map(([t, v]) => `${v.toFixed(1)} ${t.toFixed(1)}`).join("L")}L0 ${DH}L0 0Z`
+    ? `M${pts.map(([t, v]) => `${(v + inset).toFixed(1)} ${t.toFixed(1)}`).join("L")}L0 ${DH}L0 0Z`
     : `M${pts.map(([t, v]) => `${t.toFixed(1)} ${(DH - v).toFixed(1)}`).join("L")}L${DW} ${DH}L0 ${DH}Z`
   const { edge, rim } = landscape ? TEAR_LANDSCAPE : TEAR_PORTRAIT
-  const [x, y, w, h] = landscape ? [380, 0, DW - 380, DH] : [0, 0, DW, 900]
+  const [x, y, w, h] = landscape ? [380 + inset, 0, DW - 380 - inset, DH] : [0, 0, DW, 900]
   s.art(x, y, w, h, landscape ? "subject" : "top")
-  await artChrome(s, d, { x, y, w, h, rx: 0 }, landscape ? 510 : 30)
+  await artChrome(s, d, { x, y, w, h, rx: 0 }, landscape ? 510 + inset : second && d.ratings.length ? 236 : 30)
   s.fixedSvg(`<defs><filter id="ts" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="11"/></filter></defs><path d="${shape(rim)}" fill="#000" fill-opacity="0.6" filter="url(#ts)"/><path d="${shape(rim)}" fill="#fff"/>`)
   s.svg(`${PAPER}<path d="${shape(edge)}" fill="url(#p)"/>`)
+  if (second) return tornTitle(s, d, logo)
   if (landscape) {
     const [ix, iw] = [46, 330]
     const scores = ratingBlock(s, rest.ratings, iw, 38, PAPER_INK, RUST)
@@ -1325,12 +1353,13 @@ const albo: Scene = async (s, d, _c, logo) => {
   s.svg(issue + star16 + score + strips + foot)
 }
 
-const SCENES: Record<SceneInput["layout"], Scene> = { player, museo, trittico, arco, manifesto, "manifesto-light": manifesto, pellicola, francobollo, strappo, vinile, albo, halloween, christmas }
+const SCENES: Record<SceneInput["layout"], Scene> = { player, museo, trittico, arco, manifesto, "manifesto-light": manifesto, pellicola, francobollo, strappo, strappo2: strappo, vinile, albo, halloween, christmas }
 
 /** Renders the finished scene as opaque RGB pixels at canvas size. */
 export async function renderSceneLayout(input: SceneInput): Promise<RawImage & { readonly parts: Partial<Record<BadgeGeometryFamily, BadgeGeometryBox>> }> {
+  if (input.layout === "strappo2") input = { ...input, rank: null }
   const stage = input.landscape ? new Stage(input, 1168, 657) : new Stage(input, 760, 1140)
-  const paper = input.layout === "albo" || input.layout === "museo" || input.layout === "francobollo" || input.layout === "strappo" || input.layout === "christmas"
+  const paper = input.layout === "albo" || input.layout === "museo" || input.layout === "francobollo" || input.layout === "strappo" || input.layout === "strappo2" || input.layout === "christmas"
   const [data, palette, logo] = await Promise.all([
     sceneData(input, paper),
     scenePalette(input.artwork, input.accent),

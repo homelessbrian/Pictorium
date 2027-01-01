@@ -1444,6 +1444,8 @@
   "ui.posterLayoutManifesto": "Manifest",
   "ui.posterLayoutPellicola": "Filmremsa",
   "ui.posterLayoutFrancobollo": "Frimärke",
+  "ui.posterLayoutStrappo2": "Rivet papper 2.0",
+  "ui.configPresetStrappo2Desc": "Betyg i hörnet och stor centrerad titel",
   "ui.posterLayoutStrappo": "Rivet papper",
   "ui.posterLayoutVinile": "Vinyl",
   "ui.posterLayoutAlbo": "Serietidning",

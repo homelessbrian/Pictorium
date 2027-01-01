@@ -1444,6 +1444,8 @@
   "ui.posterLayoutManifesto": "Manifesto",
   "ui.posterLayoutPellicola": "Película",
   "ui.posterLayoutFrancobollo": "Selo",
+  "ui.posterLayoutStrappo2": "Papel rasgado 2.0",
+  "ui.configPresetStrappo2Desc": "Nota no canto e título grande centralizado",
   "ui.posterLayoutStrappo": "Papel rasgado",
   "ui.posterLayoutVinile": "Vinil",
   "ui.posterLayoutAlbo": "BD",

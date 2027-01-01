@@ -1446,6 +1446,8 @@
   "ui.posterLayoutManifesto": "Manifesto",
   "ui.posterLayoutPellicola": "Pellicola",
   "ui.posterLayoutFrancobollo": "Francobollo",
+  "ui.posterLayoutStrappo2": "Strappo 2.0",
+  "ui.configPresetStrappo2Desc": "Voto in alto e titolo grande centrato",
   "ui.posterLayoutStrappo": "Strappo",
   "ui.posterLayoutVinile": "Vinile",
   "ui.posterLayoutAlbo": "Albo",

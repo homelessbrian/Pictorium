@@ -1444,6 +1444,8 @@
   "ui.posterLayoutManifesto": "マニフェスト",
   "ui.posterLayoutPellicola": "フィルム",
   "ui.posterLayoutFrancobollo": "切手",
+  "ui.posterLayoutStrappo2": "破れた紙 2.0",
+  "ui.configPresetStrappo2Desc": "隅に評価、中央に大きなタイトル",
   "ui.posterLayoutStrappo": "破れた紙",
   "ui.posterLayoutVinile": "レコード",
   "ui.posterLayoutAlbo": "コミック",

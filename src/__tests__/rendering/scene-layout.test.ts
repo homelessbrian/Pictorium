@@ -37,13 +37,13 @@ const input = (over: Partial<SceneInput>): SceneInput => ({
 const raw = (png: Buffer) => sharp(png).raw().toBuffer()
 
 describe.each(SCENES)("scene layout %s", (layout) => {
-  it.each([false, true])("fills the canvas, landscape=%s, and tells ranked from unranked", async (landscape) => {
+  it.each([false, true])("fills the canvas, landscape=%s, and respects the layout rank policy", async (landscape) => {
     const size = landscape ? { artwork: wide, width: 768, height: 432, landscape } : {}
     const plain = await renderSceneLayout(input({ layout, ...size }))
     const ranked = await renderSceneLayout(input({ layout, ...size, rank: { value: 7, label: "Today", trend: "up" } }))
     const meta = await sharp(plain).metadata()
     expect([meta.width, meta.height, meta.hasAlpha]).toEqual(landscape ? [768, 432, false] : [500, 750, false])
-    expect((await raw(plain)).equals(await raw(ranked))).toBe(false)
+    expect((await raw(plain)).equals(await raw(ranked))).toBe(layout === "strappo2")
   })
 
   it.each(PRE_STYLES)("keeps the %s pre-digital label red over a grey scene", async (style) => {
@@ -94,13 +94,13 @@ describe("scene details", () => {
     expect((await raw(few)).equals(await raw(unknown))).toBe(false)
   })
 
-  it.each(SCENES)("%s draws up to five scores", async (layout) => {
+  it.each(SCENES)("%s respects its score limit", async (layout) => {
     const at = (n: number) => renderSceneLayout(input({
       layout,
       rows: [{ kind: "genre", text: "DRAMA", star: false }, ...["imdb", "tomatoes", "letterboxd", "metacritic", "tmdb"].slice(0, n).map((source) => ({ kind: "separate", text: "8.1", star: false, source }))] as unknown as SceneInput["rows"],
     }))
     const [four, five] = await Promise.all([at(4), at(5)])
-    expect((await raw(four)).equals(await raw(five))).toBe(false)
+    expect((await raw(four)).equals(await raw(five))).toBe(layout === "strappo2")
   })
 
   it("keeps the whole logo when a letter fills its top-left corner", async () => {
@@ -159,11 +159,11 @@ it("a genre too long for its line shrinks instead of recursing", async () => {
 })
 
 describe("scene layout touch boxes", () => {
-  it("every layout reports where the title and the rank were drawn, inside the canvas", async () => {
+  it("every layout reports where the title and the headline number were drawn, inside the canvas", async () => {
     for (const layout of SCENE_LAYOUTS) {
       const titleLogo = await sharp({ create: { width: 300, height: 90, channels: 4, background: "#fc0" } }).png().toBuffer()
       const { parts, info } = await renderScenePixels(input({ layout, titleLogo, rank: { value: 7, label: "Today" } }))
-      for (const box of [parts.logo, parts.rank]) {
+      for (const box of [parts.logo, layout === "strappo2" ? parts.separate : parts.rank]) {
         expect(box, layout).toBeDefined()
         expect(box!.left + box!.w / 2, layout).toBeLessThan(info.width)
         expect(box!.top + box!.h / 2, layout).toBeLessThan(info.height)
@@ -178,4 +178,23 @@ it("Manifesto light: ivory under a rank, a pale poster tint without", async () =
   expect(Math.min(...ivory, ...tint)).toBeGreaterThan(200)
   expect(ivory[0]).toBeGreaterThan(ivory[2])
   expect(tint[2]).toBeGreaterThan(tint[0])
+})
+
+it.each([false, true])("Torn Paper 2.0 keeps the score above the centered title, landscape=%s", async (landscape) => {
+  const size = landscape ? { artwork: wide, width: 768, height: 432, landscape } : {}
+  const scene = input({ layout: "strappo2", ...size, network: null, logos: undefined,
+    rows: [{ kind: "rating", text: "8.3", star: true }, { kind: "genre", text: "ACTION", star: false },
+      { kind: "year", text: "2010", star: false }] as unknown as SceneInput["rows"] })
+  const { parts, data } = await renderScenePixels(scene)
+  const center = landscape ? 159 : 250
+  for (const box of [parts.logo!, parts.genre!]) {
+    expect(Math.abs(box.left + box.w / 2 - center)).toBeLessThan(3)
+    expect(box.left).toBeGreaterThan(25)
+  }
+  expect(parts.separate!.top + parts.separate!.h).toBeLessThan(parts.logo!.top)
+  expect(data[0]).toBeGreaterThan(210)
+  const bare = await renderScenePixels({ ...scene, rows: [] })
+  expect(bare.parts.separate).toBeUndefined()
+  if (!landscape) expect(bare.data[0]).toBeLessThan(100)
+  expect(bare.data.equals(data)).toBe(false)
 })

@@ -396,6 +396,7 @@ export const SCENE_VISUAL_DEFAULTS: Record<SceneLayout, VisualPresetValues> = {
   pellicola: sceneLook("pellicola"),
   francobollo: sceneLook("francobollo"),
   strappo: sceneLook("strappo"),
+  strappo2: sceneLook("strappo2"),
   vinile: sceneLook("vinile"),
   albo: sceneLook("albo"),
 }

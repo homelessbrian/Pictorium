@@ -1444,6 +1444,8 @@
   "ui.posterLayoutManifesto": "Manifeste",
   "ui.posterLayoutPellicola": "Pellicule",
   "ui.posterLayoutFrancobollo": "Timbre",
+  "ui.posterLayoutStrappo2": "Papier déchiré 2.0",
+  "ui.configPresetStrappo2Desc": "Note dans le coin et grand titre centré",
   "ui.posterLayoutStrappo": "Papier déchiré",
   "ui.posterLayoutVinile": "Vinyle",
   "ui.posterLayoutAlbo": "BD",

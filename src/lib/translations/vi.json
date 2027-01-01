@@ -1444,6 +1444,8 @@
   "ui.posterLayoutManifesto": "Tuyên ngôn",
   "ui.posterLayoutPellicola": "Cuộn phim",
   "ui.posterLayoutFrancobollo": "Tem thư",
+  "ui.posterLayoutStrappo2": "Giấy xé 2.0",
+  "ui.configPresetStrappo2Desc": "Điểm ở góc và tiêu đề lớn ở giữa",
   "ui.posterLayoutStrappo": "Giấy xé",
   "ui.posterLayoutVinile": "Đĩa than",
   "ui.posterLayoutAlbo": "Truyện tranh",

@@ -1444,6 +1444,8 @@
   "ui.posterLayoutManifesto": "Manifiesto",
   "ui.posterLayoutPellicola": "Película",
   "ui.posterLayoutFrancobollo": "Sello",
+  "ui.posterLayoutStrappo2": "Papel rasgado 2.0",
+  "ui.configPresetStrappo2Desc": "Puntuación en la esquina y título grande centrado",
   "ui.posterLayoutStrappo": "Papel rasgado",
   "ui.posterLayoutVinile": "Vinilo",
   "ui.posterLayoutAlbo": "Cómic",

@@ -1444,6 +1444,8 @@
   "ui.posterLayoutManifesto": "Manifest",
   "ui.posterLayoutPellicola": "Filmstrook",
   "ui.posterLayoutFrancobollo": "Postzegel",
+  "ui.posterLayoutStrappo2": "Gescheurd papier 2.0",
+  "ui.configPresetStrappo2Desc": "Beoordeling in de hoek en grote titel in het midden",
   "ui.posterLayoutStrappo": "Gescheurd papier",
   "ui.posterLayoutVinile": "Vinyl",
   "ui.posterLayoutAlbo": "Strip",

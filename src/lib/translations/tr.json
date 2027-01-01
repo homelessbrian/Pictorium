@@ -1444,6 +1444,8 @@
   "ui.posterLayoutManifesto": "Manifesto",
   "ui.posterLayoutPellicola": "Film şeridi",
   "ui.posterLayoutFrancobollo": "Pul",
+  "ui.posterLayoutStrappo2": "Yırtık kâğıt 2.0",
+  "ui.configPresetStrappo2Desc": "Köşede puan ve ortada büyük başlık",
   "ui.posterLayoutStrappo": "Yırtık kâğıt",
   "ui.posterLayoutVinile": "Plak",
   "ui.posterLayoutAlbo": "Çizgi roman",

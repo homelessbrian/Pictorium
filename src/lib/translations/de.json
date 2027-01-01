@@ -1444,6 +1444,8 @@
   "ui.posterLayoutManifesto": "Manifest",
   "ui.posterLayoutPellicola": "Filmstreifen",
   "ui.posterLayoutFrancobollo": "Briefmarke",
+  "ui.posterLayoutStrappo2": "Abriss 2.0",
+  "ui.configPresetStrappo2Desc": "Bewertung in der Ecke und großer zentrierter Titel",
   "ui.posterLayoutStrappo": "Abriss",
   "ui.posterLayoutVinile": "Vinyl",
   "ui.posterLayoutAlbo": "Comic",

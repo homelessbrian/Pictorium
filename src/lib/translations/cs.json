@@ -1444,6 +1444,8 @@
   "ui.posterLayoutManifesto": "Manifest",
   "ui.posterLayoutPellicola": "Filmový pás",
   "ui.posterLayoutFrancobollo": "Známka",
+  "ui.posterLayoutStrappo2": "Roztržený papír 2.0",
+  "ui.configPresetStrappo2Desc": "Hodnocení v rohu a velký název uprostřed",
   "ui.posterLayoutStrappo": "Roztržený papír",
   "ui.posterLayoutVinile": "Vinyl",
   "ui.posterLayoutAlbo": "Komiks",

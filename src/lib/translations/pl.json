@@ -1444,6 +1444,8 @@
   "ui.posterLayoutManifesto": "Manifest",
   "ui.posterLayoutPellicola": "Klisza",
   "ui.posterLayoutFrancobollo": "Znaczek",
+  "ui.posterLayoutStrappo2": "Rozdarty papier 2.0",
+  "ui.configPresetStrappo2Desc": "Ocena w rogu i duży tytuł na środku",
   "ui.posterLayoutStrappo": "Rozdarty papier",
   "ui.posterLayoutVinile": "Winyl",
   "ui.posterLayoutAlbo": "Komiks",
