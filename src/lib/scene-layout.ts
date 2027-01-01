@@ -902,11 +902,11 @@ const francobollo: Scene = async (s, d, c, logo) => {
 }
 
 /** Torn edge from (0, from) to (length, to): always the same tear, so equal requests give equal posters. */
-function tear(length: number, from: number, to: number, amp: number): { edge: [number, number][]; rim: [number, number][] } {
+function tear(length: number, from: number, to: number, amp: number, subdivisions = 7): { edge: [number, number][]; rim: [number, number][] } {
   let seed = 11
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   let pts: [number, number][] = [[0, from], [length, to]]
-  for (let k = 0, a = amp; k < 7; k++, a *= 0.62) {
+  for (let k = 0, a = amp; k < subdivisions; k++, a *= 0.62) {
     pts = pts.flatMap((p, i): [number, number][] => i === 0 ? [p] : [[(pts[i - 1][0] + p[0]) / 2, (pts[i - 1][1] + p[1]) / 2 + (rnd() - 0.5) * a], p])
   }
   return { edge: pts, rim: pts.map(([t, v]) => [t, v + 10 + rnd() * 13]) }
@@ -914,9 +914,9 @@ function tear(length: number, from: number, to: number, amp: number): { edge: [n
 const TEAR_PORTRAIT = tear(760, 280, 366, 70)
 const TEAR_LANDSCAPE = tear(657, 395, 470, 58)
 
-// Two exposed edges on the small sheet share the main sheet's fibrous rim.
-const cornerBottom = tear(182, 114, 93, 24)
-const cornerRight = tear(93, 206, 182, 20)
+// Match the main tear spacing (roughly six design units per segment).
+const cornerBottom = tear(182, 114, 93, 24, 5)
+const cornerRight = tear(93, 206, 182, 20, 4)
 function cornerPaper(layer: "edge" | "rim") {
   const points = [...cornerRight[layer].map(([y, x]) => [x, y]), ...cornerBottom[layer].slice().reverse()]
   return "M0 0L" + points.map(([x, y]) => x.toFixed(1) + " " + y.toFixed(1)).join("L") + "Z"
