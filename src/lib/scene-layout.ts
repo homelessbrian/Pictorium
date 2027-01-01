@@ -941,19 +941,20 @@ async function tornTitle(s: Stage, d: SceneData, logo: Buffer | null) {
     ratings.forEach((rating, index) => {
       const middle = top + index * rowHeight + rowHeight / 2
       const mark = rating.icon
-        ? `<image x="66" y="${middle - 37}" width="120" height="74" href="${rating.icon.uri}"/>`
-        : star(126, middle, 27, RUST)
+        ? `<image x="60" y="${middle - 40.7}" width="132" height="81.4" href="${rating.icon.uri}"/>`
+        : star(126, middle, 30, RUST)
       s.svg(mark + `<path d="M211 ${middle - 35}v70" stroke="${PAPER_SOFT}" stroke-width="2"/>` +
-        text(235, middle + 32, 88, PAPER_INK, rating.text, { w: 700, max: 180 }))
+        text(235, middle + 35, 97, PAPER_INK, rating.text, { w: 700, max: 198 }))
     })
-    if (ratings.length) s.part("separate", 66, top, 349, ratings.length * rowHeight)
-    const logoTop = top + scoreHeight
-    s.fit(visibleLogo?.data ?? null, 45, logoTop, 394, logoHeight || 1, 0.5, 0.5, "logo")
+    if (ratings.length) s.part("separate", 60, top, 373, ratings.length * rowHeight)
+    const logoTop = top + scoreHeight + 29
+    const displayHeight = logoHeight * 1.08
+    s.fit(visibleLogo?.data ?? null, 29, logoTop, 426, displayHeight || 1, 0.5, 0.5, "logo")
     if (meta) {
-      const y = logoTop + logoHeight
-      const opts = { a: "middle", ls: 2, max: 394 } as const
-      s.svg((logo ? divider(y + 20) : "") + text(center, y + 78, 40, PAPER_INK, meta, opts))
-      s.ink("genre", meta, center, y + 78, 40, opts)
+      const y = logoTop + displayHeight
+      const opts = { a: "middle", ls: 2, max: 426 } as const
+      s.svg((logo ? divider(y + 20) : "") + text(center, y + 78, 43, PAPER_INK, meta, opts))
+      s.ink("genre", meta, center, y + 78, 43, opts)
     }
     return
   }

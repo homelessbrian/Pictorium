@@ -189,7 +189,7 @@ it.each([false, true])("Torn Paper 2.0 positions the score for each orientation,
   const center = landscape ? 159 : 250
   for (const box of [parts.logo!, parts.genre!]) {
     expect(Math.abs(box.left + box.w / 2 - center)).toBeLessThan(3)
-    expect(box.left).toBeGreaterThan(25)
+    expect(box.left).toBeGreaterThan(landscape ? 18 : 25)
   }
   expect(parts.separate!.top + parts.separate!.h).toBeLessThan(parts.logo!.top)
   expect(data[0]).toBeGreaterThan(210)
